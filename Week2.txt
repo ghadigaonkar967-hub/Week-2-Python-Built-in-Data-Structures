@@ -1,0 +1,205 @@
+ 
+Week 2 Assessment: Built-in Data Structures
+Q1. When would you use a set instead of a list? Give two real-world examples where sets are the better choice.
+
+When Would You Use a Set Instead of a List?
+Use a set when:
+1.	You need fast membership testing (x in collection). 
+2.	You want to avoid duplicate values automatically. 
+3.	The order of elements is not important. 
+
+Comparison
+Feature			List	Set
+--------------------------------------
+Allows duplicates	Yes	No
+Preserves order		Yes	No (unordered)
+Membership check	O(n)	O(1) average
+Add element		O(1) amortized	O(1) average
+________________________________________
+
+Real-World Example 1: Unique Website Visitors
+Suppose a website tracks visitors by user ID.
+visited_users = set()
+
+visited_users.add("user123")
+visited_users.add("user456")
+visited_users.add("user123")  # Duplicate
+Result:
+{"user123", "user456"}
+A set automatically removes duplicates, making it easy to count unique visitors.
+________________________________________
+
+Real-World Example 2: Spam or Blocked Email Addresses
+When checking whether an email is blocked:
+blocked_emails = {
+    "spam@example.com",
+    "bot@example.com",
+    "fake@example.com"
+}
+
+if email in blocked_emails:
+    print("Blocked")
+
+Using a set provides O(1) average lookup time, which is much faster than searching through a large list.
+ 
+Use a set when you need fast lookups and unique values. Examples include tracking unique website visitors and maintaining a list of blocked email addresses. 
+
+Sets provide O(1) average-time membership checks and automatically prevent duplicates, making them more efficient than lists for these use cases.
+________________________________________
+
+Q2. What is the time complexity of checking if an element exists in: (a) a list, (b) a set, (c) a dictionary? Why are they different?
+
+Time Complexity of Membership Checking
+(a) List
+x in my_list
+Time Complexity: O(n)
+Why?
+•	A list stores elements sequentially. 
+•	Python may need to check each element one by one until it finds a match or reaches the end. 
+Example:
+my_list = [10, 20, 30, 40, 50]
+30 in my_list
+Worst case: the element is last or not present, requiring all n elements to be checked.
+________________________________________
+(b) Set
+x in my_set
+Time Complexity: O(1) average case
+Why?
+•	Sets are implemented using a hash table. 
+•	Python computes a hash of the element and directly looks up its location. 
+Example:
+my_set = {10, 20, 30, 40, 50}
+30 in my_set
+No sequential search is needed.
+________________________________________
+(c) Dictionary
+key in my_dict
+Time Complexity: O(1) average case
+Why?
+•	Dictionaries also use hash tables. 
+•	The key's hash is used to locate the value directly. 
+Example:
+my_dict = {"A": 1, "B": 2, "C": 3}
+"A" in my_dict
+The lookup is typically constant time.
+________________________________________
+Why Are They Different?
+Data Structure	Lookup Time	Reason
+List	O(n)	Sequential search through elements
+Set	O(1) average	Hash table lookup
+Dictionary	O(1) average	Hash table lookup by key
+Answer
+•	List: O(n) because elements may need to be scanned one by one. 
+•	Set: O(1) average because it uses a hash table for direct lookup. 
+•	Dictionary: O(1) average because keys are stored in a hash table. 
+Sets and dictionaries are generally much faster than lists for membership testing because they use hashing rather than sequential searching.
+
+
+
+Q3. Write a function using Counter that finds the most common character in a string and returns it with its count.
+
+Using Counter to Find the Most Common Character
+from collections import Counter
+
+def most_common_char(s):
+    if not s:
+        return None
+
+    counter = Counter(s)
+    char, count = counter.most_common(1)[0]
+    return char, count
+
+# Example
+print(most_common_char("banana"))
+Output
+('a', 3)
+Counter("banana")
+Produces:
+{'b': 1, 'a': 3, 'n': 2} 
+For "banana", the function returns ('a', 3). The time complexity is O(n) and the space complexity is O(k).
+
+
+
+Q4. Given two lists of user IDs, write a function that returns IDs present in both lists. What is the most efficient approach?
+def common_ids(list1, list2):
+    return list(set(list1) & set(list2))
+# Example
+ids1 = [101, 102, 103, 104]
+ids2 = [103, 104, 105, 106]
+print(common_ids(ids1, ids2))
+Output:
+[103, 104]
+
+Q5. Why is deque preferred over list for implementing a queue? What specific operation makes the difference?
+
+deque is preferred over list for queues because dequeue operations occur at the front. In a list, pop(0) is O(n) since all remaining elements must be shifted. In a deque, popleft() is O(1), making queue operations much more efficient.
+
+from collections import deque
+queue = deque()
+queue.append(1)      # Enqueue
+queue.append(2)
+queue.popleft()      # Dequeue
+
+Advantage:
+•	popleft() is O(1). 
+•	No shifting of elements is required.
+
+The key difference is:
+list.pop(0)      # O(n)
+deque.popleft()  # O(1)
+Removing an element from the front of a queue is a very common operation. Since deque.popleft() is constant time while list.pop(0) is linear time, deque is the preferred data structure for implementing queues.
+
+Q6. Write a function that groups a list of words by their first letter using defaultdict. Example: ['apple','avocado','banana'] → {'a':['apple','avocado'], 'b':['banana']}
+
+from collections import defaultdict
+
+def group_by_first_letter(words):
+    groups = defaultdict(list)
+
+    for word in words:
+        groups[word[0]].append(word)
+
+    return dict(groups)
+
+# Example
+words = ['apple', 'avocado', 'banana']
+print(group_by_first_letter(words))
+
+Output
+{'a': ['apple', 'avocado'],
+ 'b': ['banana']}
+
+
+Q7. What happens when you use a mutable object (like a list) as a dictionary key? Why?
+
+You cannot use a mutable object such as a list as a dictionary key.
+Example:
+my_dict = {}
+my_dict[[1, 2, 3]] = "value"
+Output:
+TypeError: unhashable type: 'list'
+
+A mutable object like a list cannot be used as a dictionary key because dictionary keys must be hashable and immutable. Lists are mutable, so their contents can change after insertion, which would change their hash and break the dictionary's hash-table lookup mechanism. Attempting to use a list as a key raises:
+
+Q8. Write a function that removes all duplicates from a list while preserving the original order of first occurrences.
+
+
+def remove_duplicates(arr):
+    seen = set()
+    result = []
+
+    for item in arr:
+        if item not in seen:
+            seen.add(item)
+            result.append(item)
+
+    return result
+
+# Example
+nums = [1, 2, 3, 2, 4, 1, 5]
+print(remove_duplicates(nums))
+
+Output
+[1, 2, 3, 4, 5]
+
+
